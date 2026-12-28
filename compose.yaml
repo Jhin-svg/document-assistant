@@ -1,0 +1,20 @@
+# PostgreSQL 18 with the pgvector extension already included.
+services:
+  db:
+    image: pgvector/pgvector:pg18-trixie
+    environment:
+      POSTGRES_DB: document_assistant
+      POSTGRES_USER: docs_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?Run "python -m database.make_env" first}
+    ports:
+      # 127.0.0.1 means only this computer can connect, not the whole network.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U docs_owner -d document_assistant"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db-data:
