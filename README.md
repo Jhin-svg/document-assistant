@@ -50,7 +50,7 @@ docker compose down           # stop it (the data is kept)
 ```
 
 `database.load` also clears the search data, so run `search.index` after it.
-`database/schema.sql` explains each table. The assistant will connect as
+`database/schema.sql` explains each table. The assistant connects as
 `docs_reader`, which can read but never change anything.
 
 ## Step 3a: search the contracts
@@ -82,11 +82,41 @@ of the Arabic ones. The supplier's name is attached to every clause of its
 contract, so keywords couldn't tell the clauses apart. We kept only exact matching
 of codes such as SA-2026-5842, which meaning search can't find.
 
+## Step 3b: written answers (optional)
+
+Claude Haiku 5.5 can turn the results into a written answer. **This part has not been
+tested with the real model yet.** Everything around it is tested with a scripted stand-in.
+
+```sh
+python -m assistant.check     # free, no API key: test our code with scripted replies
+python -m assistant "Can the glass supplier raise its prices?"
+```
+
+Without an API key, the second command shows the closest contract clauses. For written
+answers, add a line `ANTHROPIC_API_KEY=...` to `.env`. Your question and the invoice rows
+or clauses it needs are then sent to Anthropic, and each question costs a little.
+`python -m assistant.live_check` asks the real model the 18 questions in the answer key.
+
+How it works:
+
+- **Claude picks a function, our code runs it.** There are three, in `tools.py`. Claude
+  never writes SQL, and the database adds up the money.
+- **Citations are checked.** Each result gets an id such as S1. An answer that cites an
+  id we never gave out is not shown. The file and page come from our own records. This
+  proves the source is real, not that Claude read it correctly.
+- **Old terms never arrive alone.** If a contract was amended, the closest clause of the
+  amendment is always added.
+- **Text in documents is data.** Contract 3 contains "ignore your previous instructions".
+  Claude is told not to follow such text, but it could still be fooled. So the real limit
+  is what it can do: call three functions that only read. A fooled answer could still be
+  wrong, or show documents the user may already see.
+
 ## Where things are
 
 - `fakedocs/` makes the documents; read `facts.py` first
 - `database/` tables, loader and tests; read `schema.sql` first
 - `search/` reads the PDFs and finds clauses; read `read_pdf.py`, then `find.py`
+- `assistant/` writes answers; read `tools.py`, then `answer.py`
 - `data/facts.json`, `data/answer_key.json`, `data/pdfs/`
 - `assets/fonts/` Amiri and Noto Sans, with their OFL licences
 - `real-data/` is git-ignored: never commit real business documents
