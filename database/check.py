@@ -1,10 +1,12 @@
-"""Test the database against the answer key, using the read-only user."""
+"""Test the database against the answer key, logged in as an owner."""
 
 import json
 import sys
 from decimal import Decimal
 
 import psycopg
+
+from accounts.testing import logged_in_as
 
 from .connect import ROOT, connect
 
@@ -102,7 +104,7 @@ def check_bad_data_refused(owner):
 
 if __name__ == "__main__":
     failed = 0
-    with connect("docs_reader") as reader, connect("docs_owner") as owner:
+    with logged_in_as("owner") as reader, connect("docs_owner") as owner:
         reader.autocommit = owner.autocommit = True
         for check, connection in (
                 (check_invoices, reader), (check_questions, reader), (check_amendment, reader),

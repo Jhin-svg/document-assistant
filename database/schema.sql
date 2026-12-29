@@ -135,6 +135,31 @@ AS $$
     FROM amounts a
 $$;
 
+-- Who sees what (row-level security). The database adds these rules to every query, so
+-- a query that forgets to check still can't leak a contract. No role means no rows.
+-- The extra SELECT makes PostgreSQL look up the role once per query, not once per row.
+ALTER TABLE invoices      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoice_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payments      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contracts     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE passages      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documents     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE suppliers     ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY everyone ON invoices      USING ((SELECT accounts.my_role()) IN ('owner', 'staff'));
+CREATE POLICY everyone ON invoice_lines USING ((SELECT accounts.my_role()) IN ('owner', 'staff'));
+CREATE POLICY everyone ON payments      USING ((SELECT accounts.my_role()) IN ('owner', 'staff'));
+CREATE POLICY owner_only ON contracts   USING ((SELECT accounts.my_role()) = 'owner');
+CREATE POLICY owner_only ON passages    USING ((SELECT accounts.my_role()) = 'owner');
+-- Staff don't see that a contract file exists, or who the landlord is.
+CREATE POLICY by_role ON documents USING (
+    (SELECT accounts.my_role()) = 'owner'
+    OR (SELECT accounts.my_role()) = 'staff' AND kind = 'invoice');
+CREATE POLICY by_role ON suppliers USING (
+    (SELECT accounts.my_role()) = 'owner'
+    OR (SELECT accounts.my_role()) = 'staff'
+       AND EXISTS (SELECT 1 FROM invoices i WHERE i.supplier_id = suppliers.id));
+
 -- docs_reader may look, and nothing else. load.py creates this user.
 GRANT USAGE ON SCHEMA shop TO docs_reader;
 GRANT SELECT ON ALL TABLES IN SCHEMA shop TO docs_reader;

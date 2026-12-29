@@ -11,7 +11,8 @@ import sys
 import anthropic
 import httpx2
 
-from database.connect import ROOT, connect
+from accounts.testing import logged_in_as
+from database.connect import ROOT
 
 from .answer import MAX_ROUNDS, NoAnswer, answer
 from .tools import FUNCTIONS, Sources, run_tool
@@ -150,7 +151,7 @@ def check_hidden_instruction(reader):
 
 if __name__ == "__main__":
     failed = 0
-    with connect("docs_reader") as reader:
+    with logged_in_as("owner") as reader:
         for check in (check_invoice_function, check_good_answer, check_not_found,
                       check_bad_answers_refused, check_amendment, check_hidden_instruction):
             try:

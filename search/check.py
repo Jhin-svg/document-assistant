@@ -8,7 +8,8 @@ in the top 3 results, which is called "hit rate at 3".
 import json
 import sys
 
-from database.connect import ROOT, connect
+from accounts.testing import logged_in_as
+from database.connect import ROOT
 
 from .embed import embed
 from .find import rank
@@ -35,7 +36,7 @@ def check_reading(rows, key):
 
 def main():
     key, questions = load("answer_key.json"), load("search_questions.json")
-    with connect("docs_reader") as connection:
+    with logged_in_as("owner") as connection:
         rows = connection.execute(
             """SELECT p.id, replace(d.file_name, '.pdf', ''), p.page, p.clause_number
                FROM passages p JOIN documents d ON d.id = p.document_id""").fetchall()
