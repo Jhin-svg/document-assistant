@@ -1,0 +1,22 @@
+[
+  {"contract": "contract-01", "term": "monthly_rent", "en": "How much is the rent for the shop each month?", "ar": "كم إيجار المحل كل شهر؟"},
+  {"contract": "contract-01", "term": "security_deposit", "en": "How much did we pay the landlord as a deposit?", "ar": "كم دفعنا للمؤجر كتأمين؟"},
+  {"contract": "contract-01", "term": "late_fee", "en": "What happens if we pay the rent late?", "ar": "ماذا يحدث إذا تأخرنا في دفع الإيجار؟"},
+  {"contract": "contract-01", "term": "lease_months", "en": "How long does the shop lease last?", "ar": "كم مدة عقد إيجار المحل؟"},
+  {"contract": "contract-01", "term": "exclusivity", "en": "Can the landlord rent the shop next door to another perfume seller?", "ar": "هل يستطيع المؤجر تأجير المحل المجاور لبائع عطور آخر؟"},
+  {"contract": "contract-01", "term": "termination_notice_days", "en": "Can we leave the shop before the lease is over?", "ar": "هل يمكننا ترك المحل قبل نهاية عقد الإيجار؟"},
+  {"contract": "contract-02", "term": "delivery_days", "en": "How fast must Oudwhistle Oils deliver an order?", "ar": "خلال كم يوم يجب أن تسلم شركة أودويسل الطلب؟"},
+  {"contract": "contract-02", "term": "price_change_notice_days", "en": "Can Oudwhistle Oils raise its prices without telling us?", "ar": "هل تستطيع شركة أودويسل رفع أسعارها دون إبلاغنا؟"},
+  {"contract": "contract-02", "term": "late_penalty_percent", "en": "What does Oudwhistle Oils owe us if an order arrives late?", "ar": "ماذا تدفع لنا شركة أودويسل إذا وصل الطلب متأخرًا؟"},
+  {"contract": "contract-02", "term": "exclusivity", "en": "May we buy oils from someone other than Oudwhistle?", "ar": "هل يحق لنا شراء الزيوت من مورد غير أودويسل؟"},
+  {"contract": "contract-02", "term": "termination_notice_days", "en": "How do we end the agreement with Oudwhistle Oils?", "ar": "كيف ننهي الاتفاقية مع شركة أودويسل؟"},
+  {"contract": "contract-05", "term": "payment_days", "en": "How many days do we have to pay Oudwhistle Oils now, after the change?", "ar": "كم يومًا لدينا الآن لسداد فواتير أودويسل بعد التعديل؟"},
+  {"contract": "contract-03", "term": "delivery_days", "en": "How long does Glimmerquill Glass have to deliver the bottles?", "ar": "كم يومًا لدى مؤسسة جليمركويل لتسليم الزجاجات؟"},
+  {"contract": "contract-03", "term": "price_change_notice_days", "en": "How early must Glimmerquill Glass warn us about new prices?", "ar": "قبل كم يوم يجب أن تخبرنا مؤسسة جليمركويل بالأسعار الجديدة؟"},
+  {"contract": "contract-03", "term": "payment_days", "en": "When do we have to pay Glimmerquill Glass invoices?", "ar": "متى يجب أن ندفع فواتير مؤسسة جليمركويل؟"},
+  {"contract": "contract-03", "term": "late_penalty_percent", "en": "What is the fine if Glimmerquill Glass is late with a delivery?", "ar": "ما الغرامة إذا تأخرت مؤسسة جليمركويل في التوريد؟"},
+  {"contract": "contract-03", "term": "exclusivity", "en": "Can Glimmerquill Glass sell the same bottles to other perfume shops?", "ar": "هل تستطيع مؤسسة جليمركويل بيع الزجاجات نفسها لمحلات عطور أخرى؟"},
+  {"contract": "contract-04", "term": "payment_days", "en": "How long do we have to pay Velvet Falcon Packaging?", "ar": "كم المدة المتاحة لنا لسداد فواتير الصقر المخملي؟"},
+  {"contract": "contract-04", "term": "late_penalty_percent", "en": "What does Velvet Falcon pay if the gift boxes come late?", "ar": "ماذا تدفع شركة الصقر المخملي إذا تأخرت علب الهدايا؟"},
+  {"contract": "contract-04", "term": "termination_notice_days", "en": "How much notice do we give to stop working with Velvet Falcon?", "ar": "كم مدة الإشعار لإنهاء التعامل مع الصقر المخملي؟"}
+]

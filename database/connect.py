@@ -26,5 +26,5 @@ def connect(user):
     return psycopg.connect(
         host="127.0.0.1", port=env["DB_PORT"], dbname="document_assistant",
         user=user, password=env[password],
-        options="-c search_path=shop",  # look for tables in our schema only
+        options="-c search_path=shop,public",  # our tables, then pgvector's type
     )
