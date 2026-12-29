@@ -5,7 +5,8 @@
 
 DROP SCHEMA IF EXISTS shop CASCADE;
 CREATE SCHEMA shop;
-SET LOCAL search_path = shop;
+CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;   -- pgvector, for search
+SET LOCAL search_path = shop, public;
 
 -- Everyone the shop pays, including its landlord.
 CREATE TABLE suppliers (
@@ -80,6 +81,25 @@ CREATE TABLE contracts (
     amends_id       bigint REFERENCES contracts,       -- the contract this one changes
     CHECK ((kind = 'amendment') = (amends_id IS NOT NULL))
 );
+
+-- Step 3: one row per contract clause, filled by search/index.py. A bilingual
+-- clause is stored twice, once per language.
+CREATE TABLE passages (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    document_id    bigint NOT NULL REFERENCES documents,
+    page           int NOT NULL CHECK (page > 0),   -- answers cite the file and this page
+    clause_number  int NOT NULL CHECK (clause_number > 0),
+    language       text NOT NULL CHECK (language IN ('en', 'ar')),
+    heading        text NOT NULL,
+    content        text NOT NULL,
+    -- Which contract this is and who it is with. A clause alone rarely says.
+    context        text NOT NULL,
+    -- The meaning, as 1,024 numbers from BGE-M3.
+    embedding      vector(1024) NOT NULL,
+    UNIQUE (document_id, clause_number, language)
+);
+-- There is no vector index on purpose. With under a hundred rows, comparing the
+-- question with every row is instant and never misses one. An index is approximate.
 
 -- Balance and status are calculated for a given day, never stored. A stored
 -- "overdue" would be wrong the next morning.
