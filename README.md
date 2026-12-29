@@ -61,8 +61,8 @@ Decisions that shaped it:
 
 ## Limits
 
-- Written answers were tested once with the real model, on 18 questions. Whether it resists the
-  instruction hidden in a contract has only been tested with scripted replies.
+- Written answers were tested with the real model on 18 questions, plus one that targets the
+  instruction hidden in a contract. It ignored that instruction, but one try is not proof.
 - The search always returns its closest clauses, even when none of them has the answer.
 - Anyone who has the `.env` file can read the whole database. The app doesn't encrypt the data or
   make backups, so turn on disk encryption (FileVault on a Mac).
