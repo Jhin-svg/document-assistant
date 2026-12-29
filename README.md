@@ -1,4 +1,6 @@
-# document-assistant, step 1: fake documents
+# document-assistant
+
+## Step 1: fake documents
 
 Makes 20 **fake** business documents for a pretend perfume shop in Bahrain:
 15 supplier invoices and 5 contracts (English, Arabic and both) as PDFs, plus an
@@ -19,7 +21,7 @@ playwright install chromium
 
 To use an installed Chrome instead, set `CHROMIUM_PATH` to its program file.
 
-## The two commands
+## Make and check the documents
 
 ```sh
 python -m fakedocs         # rebuild data/ (facts, PDFs, answer key)
@@ -35,9 +37,25 @@ construction, and a wrong answer from your assistant is the assistant's fault.
 The random details come from Faker with a fixed seed, so every run on the same
 setup gives the same files. "Today" is fixed at 2026-12-28.
 
+## Step 2: the database
+
+PostgreSQL 18 runs in Docker, so install Docker Desktop first.
+
+```sh
+python -m database.make_env   # once: random passwords in .env, which Git ignores
+docker compose up -d --wait   # start PostgreSQL
+python -m database.load       # rebuild the tables and load data/facts.json
+python -m database.check      # compare the results with the answer key
+docker compose down           # stop it (the data is kept)
+```
+
+`database/schema.sql` explains each table. The assistant will connect as
+`docs_reader`, which can read but never change anything.
+
 ## Where things are
 
-- `fakedocs/` code; read `facts.py` first
+- `fakedocs/` makes the documents; read `facts.py` first
+- `database/` tables, loader and tests; read `schema.sql` first
 - `data/facts.json`, `data/answer_key.json`, `data/pdfs/`
 - `assets/fonts/` Amiri and Noto Sans, with their OFL licences
 - `real-data/` is git-ignored: never commit real business documents
