@@ -1,0 +1,38 @@
+[
+  {"group": "Typos", "question": "wen is the rnet due evry month", "right": ["contract-01", 5]},
+  {"group": "Typos", "question": "glimerquil glas delivry time", "right": ["contract-03", 4]},
+  {"group": "Typos", "question": "how much is the depozit for teh shop", "right": ["contract-01", 6]},
+  {"group": "Typos", "question": "can oudwistle rase there prices", "right": ["contract-02", 5]},
+  {"group": "Typos", "question": "velvit falcon late delivary penelty", "right": ["contract-04", 8]},
+  {"group": "Typos", "question": "who pays for electricty and watter", "right": ["contract-01", 8]},
+
+  {"group": "Very short", "question": "roof leaking", "right": ["contract-01", 9]},
+  {"group": "Very short", "question": "broken bottles", "right": ["contract-03", 7]},
+  {"group": "Very short", "question": "glass supplier notice period", "right": ["contract-03", 11]},
+  {"group": "Very short", "question": "لوحة المحل", "right": ["contract-01", 11]},
+  {"group": "Very short", "question": "gift box payment terms", "right": ["contract-04", 6]},
+  {"group": "Very short", "question": "إنهاء عقد أودويسل", "right": ["contract-02", 11]},
+
+  {"group": "Bahraini Arabic", "question": "شكثر ندفع إيجار حق المحل كل شهر؟", "right": ["contract-01", 5]},
+  {"group": "Bahraini Arabic", "question": "إذا تأخرنا على الإيجار شيصير؟", "right": ["contract-01", 7]},
+  {"group": "Bahraini Arabic", "question": "نبي نطلع من المحل قبل لا يخلص العقد، يصير؟", "right": ["contract-01", 12]},
+  {"group": "Bahraini Arabic", "question": "جم يوم عندنا ندفع حق أودويسل الحين؟", "right": ["contract-05", 3]},
+  {"group": "Bahraini Arabic", "question": "شلون نرجع البضاعة إذا وصلت خربانة من جليمركويل؟", "right": ["contract-03", 7]},
+  {"group": "Bahraini Arabic", "question": "يقدرون راعين التغليف يبيعون حق غيرنا؟", "right": ["contract-04", 9]},
+
+  {"group": "Mixed languages", "question": "كم الـ late fee على الإيجار؟", "right": ["contract-01", 7]},
+  {"group": "Mixed languages", "question": "متى الـ payment حق Velvet Falcon؟", "right": ["contract-04", 6]},
+  {"group": "Mixed languages", "question": "هل عقد Glimmerquill حصري exclusive؟", "right": ["contract-03", 9]},
+  {"group": "Mixed languages", "question": "Oudwhistle كم penalty إذا تأخر الـ delivery؟", "right": ["contract-02", 8]},
+  {"group": "Mixed languages", "question": "What is the مدة of the shop lease?", "right": ["contract-01", 3]},
+  {"group": "Mixed languages", "question": "شنو الـ minimum order مع Glimmerquill؟", "right": ["contract-03", 3]},
+
+  {"group": "No answer", "question": "Which bank account do we pay the glass supplier into?", "right": null},
+  {"group": "No answer", "question": "Does the shop lease include a parking space?", "right": null},
+  {"group": "No answer", "question": "هل يلزمنا العقد بتأمين المحل ضد الحريق؟", "right": null},
+  {"group": "No answer", "question": "How much will the rent go up if we renew the lease?", "right": null},
+  {"group": "No answer", "question": "كم الخصم من أودويسل إذا طلبنا كمية كبيرة؟", "right": null},
+  {"group": "No answer", "question": "What is the landlord's phone number?", "right": null},
+  {"group": "No answer", "question": "What time does the shop open on Fridays?", "right": null},
+  {"group": "No answer", "question": "من فاز بكأس العالم؟", "right": null}
+]

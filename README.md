@@ -142,6 +142,23 @@ Limits: whoever has the `.env` file has the database's own passwords, so they ca
 everything. The roles protect the assistant, not the computer it runs on. The data isn't
 encrypted by the app, so turn on FileVault on a Mac.
 
+## Step 5: how good is it?
+
+```sh
+python -m evaluation    # run every free check and write docs/results.md
+```
+
+The same command runs on GitHub for every push (`.github/workflows/checks.yml`).
+
+The 20 questions in step 3a are clean, so 100% says little. We wrote 24 harder ones, with
+typos, two-word questions, Bahraini Arabic and mixed languages, and saved them before
+running any. The right clause is in the top 3 for **92%** and first for **83%**.
+We didn't tune the search on them afterwards, because that would turn the test into practice.
+
+We also tried to spot questions with no answer from the similarity score. It doesn't work:
+a cut-off that catches all 8 of them also throws away 26 of 64 real questions.
+[docs/results.md](docs/results.md) has the details.
+
 ## Where things are
 
 - `fakedocs/` makes the documents; read `facts.py` first
@@ -149,6 +166,7 @@ encrypted by the app, so turn on FileVault on a Mac.
 - `search/` reads the PDFs and finds clauses; read `read_pdf.py`, then `find.py`
 - `assistant/` writes answers; read `tools.py`, then `answer.py`
 - `accounts/` users, login and sessions; read `schema.sql`, then `sessions.py`
+- `evaluation/` runs everything and measures the search
 - `data/facts.json`, `data/answer_key.json`, `data/pdfs/`
 - `assets/fonts/` Amiri and Noto Sans, with their OFL licences
 - `real-data/` is git-ignored: never commit real business documents
