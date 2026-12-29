@@ -1,7 +1,7 @@
 """Measure the search on harder questions, and test if a score can say "no answer".
 
 data/hard_questions.json was written and committed before any of it was run, and the
-search was not changed afterwards. Tuning the search on its own test would make the
+search was never tuned on it. Tuning the search on its own test would make the
 numbers look better than they are.
 """
 

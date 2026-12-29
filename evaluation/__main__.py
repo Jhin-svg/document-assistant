@@ -16,7 +16,8 @@ CHECKS = {"fakedocs.check": "Fake documents and answer key",
           "database.check": "Database, balances and rules",
           "search.check": "Reading the PDFs, and the 20 simple questions",
           "assistant.check": "Answer step, with scripted replies",
-          "accounts.check": "Login and roles"}
+          "accounts.check": "Login and roles",
+          "web.check": "Web pages"}
 TARGET = 0.85  # hard questions with the right clause in the top 3. Lower means something broke.
 
 
@@ -42,7 +43,9 @@ def write_page(passed, quality):
         *(f"| {CHECKS[module]} (`{module}`) | {'pass' if ok else 'FAIL'} |"
           for module, ok in passed.items()), "",
         "## Search on harder questions", "",
-        "Written before seeing any result, and the search was not changed afterwards.", "",
+        "Written before seeing any result, and the search was never tuned on them. The PDF reader "
+        "had one later fix, for misplaced commas and split Arabic words. It moved one question "
+        "from first place to a lower one.", "",
         "| Questions | Asked | Right clause first | In the top 3 |", "|---|---|---|---|",
         *(f"| {name} | {g['asked']} | {percent(g['first'], g['asked'])} "
           f"| {percent(g['top3'], g['asked'])} |" for name, g in groups.items()),

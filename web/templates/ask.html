@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% macro link(place) %}{{ url_for('document', file_name=place.file) }}#page={{ place.page }}{% endmacro %}
+{% block title %}Ask{% endblock %}
+{% block main %}
+<h1>Ask a question</h1>
+<form method="post" class="ask">
+  <label for="question">Your question, in Arabic or English</label>
+  <div class="row">
+    <input id="question" name="question" dir="auto" maxlength="500" required autocomplete="off"
+           value="{{ question or '' }}" {% if not question %}autofocus{% endif %}>
+    <button>Ask</button>
+  </div>
+</form>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if reply %}
+<section class="answer">
+  <h2>Answer</h2>
+  <p dir="auto" lang="{{ reply.text|language }}">{{ reply.text }}</p>
+  {% for place in reply.sources %}
+  <a href="{{ link(place) }}">{{ place.file }}, page {{ place.page }}</a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if clauses %}
+<h2>Closest clauses</h2>
+<p class="note">These are the best matches. The answer may not be in them.</p>
+<ol class="clauses">
+  {% for clause in clauses %}
+  <li>
+    <a class="tab" href="{{ link(clause) }}">
+      <span class="page">Page {{ clause.page }}</span>
+      <span>{{ clause.file }}</span>
+      <span>Clause {{ clause.clause }}</span>
+    </a>
+    <div class="text" dir="auto" lang="{{ clause.text_from_document|language }}">
+      <h3 dir="auto">{{ clause.heading }}</h3>
+      <p dir="auto">{{ clause.text_from_document }}</p>
+    </div>
+    {% if clause.amended_by_file %}
+    <p class="changed">This contract was changed by {{ clause.amended_by_file }} from {{ clause.amended_from }}.
+      Check whether this clause still applies.</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% elif question and not error %}
+<p class="empty">{% if role == 'staff' %}Staff can’t see contracts. You can find amounts and due dates under
+  <a href="{{ url_for('invoices') }}">Invoices</a>.{% else %}No clauses are stored yet. Run “python -m search.index” first.{% endif %}</p>
+{% elif not question and role == 'owner' %}
+<form method="post" class="examples">
+  <p>Or try one of these:</p>
+  {% for example in ("Can the glass supplier raise its prices?", "كم يومًا لدينا الآن لسداد فواتير أودويسل؟",
+                     "What happens if we pay the rent late?") %}
+  <button class="quiet" name="question" value="{{ example }}" dir="auto" lang="{{ example|language }}">{{ example }}</button>
+  {% endfor %}
+</form>
+{% endif %}
+{% endblock %}

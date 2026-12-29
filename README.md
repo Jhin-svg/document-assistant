@@ -152,12 +152,33 @@ The same command runs on GitHub for every push (`.github/workflows/checks.yml`).
 
 The 20 questions in step 3a are clean, so 100% says little. We wrote 24 harder ones, with
 typos, two-word questions, Bahraini Arabic and mixed languages, and saved them before
-running any. The right clause is in the top 3 for **92%** and first for **83%**.
+running any. The right clause is in the top 3 for **92%** and first for **79%**.
 We didn't tune the search on them afterwards, because that would turn the test into practice.
 
 We also tried to spot questions with no answer from the similarity score. It doesn't work:
 a cut-off that catches all 8 of them also throws away 26 of 64 real questions.
 [docs/results.md](docs/results.md) has the details.
+
+## Step 6: the web pages
+
+```sh
+python -m web          # then open http://127.0.0.1:8000
+python -m web.check    # test the pages, mostly by trying to get around them
+```
+
+Log in with a user from step 4. **Ask** shows the closest contract clauses, and each source
+opens the PDF at the right page. **Invoices** shows totals, balances and what is overdue.
+
+- **The pages hold no access rules.** Each request opens the database with the visitor's
+  login, and PostgreSQL returns only what that person may see. That covers the PDFs too:
+  for staff, a contract's address gives the same "not found" as a file that doesn't exist.
+- **The login cookie** can't be read by scripts or sent by other websites. After a logout,
+  a copied cookie is useless.
+- **Forms from other websites are refused**, because the browser says where a form came from.
+- **Document text is shown as text**, and the pages allow no scripts at all.
+
+It runs on your computer only. A public server would also need HTTPS, a production web
+server and the cookie's `secure` setting.
 
 ## Where things are
 
@@ -167,6 +188,7 @@ a cut-off that catches all 8 of them also throws away 26 of 64 real questions.
 - `assistant/` writes answers; read `tools.py`, then `answer.py`
 - `accounts/` users, login and sessions; read `schema.sql`, then `sessions.py`
 - `evaluation/` runs everything and measures the search
+- `web/` the pages; read `app.py` first
 - `data/facts.json`, `data/answer_key.json`, `data/pdfs/`
 - `assets/fonts/` Amiri and Noto Sans, with their OFL licences
 - `real-data/` is git-ignored: never commit real business documents

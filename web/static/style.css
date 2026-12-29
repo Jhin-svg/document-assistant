@@ -1,0 +1,92 @@
+/* Colours of a perfume shop: dark plum glass, a saffron label, plain white paper. */
+@font-face { font-family: "Noto Sans"; src: url(/fonts/noto-sans-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: "Noto Sans"; src: url(/fonts/noto-sans-latin-700-normal.woff2); font-weight: 700; }
+@font-face { font-family: Amiri; src: url(/fonts/amiri-arabic-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Amiri; src: url(/fonts/amiri-arabic-700-normal.woff2); font-weight: 700; }
+
+:root {
+  --plum: #4a1d3f;
+  --plum-soft: #ede6ec;
+  --saffron: #f2b632;
+  --ink: #262029;
+  --muted: #665c69;
+  --line: #d5ccd6;
+  --red: #a81e2d;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 1rem/1.6 "Noto Sans", Amiri, sans-serif; }
+:lang(ar) { font-family: Amiri, "Noto Sans", serif; font-size: 1.25rem; line-height: 1.8; }
+a { color: var(--plum); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem;
+       padding: 0.75rem 1.5rem; background: var(--plum); color: #fff; }
+.bar nav { display: flex; gap: 1.5rem; }
+.bar a { color: #fff; text-decoration: none; padding: 0.25rem 0; border-bottom: 3px solid transparent; }
+.bar a[aria-current] { border-color: var(--saffron); font-weight: 700; }
+.bar form { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
+.bar button { color: #fff; border-color: #a688a0; padding: 0.25rem 0.75rem; }
+
+main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+main.narrow { max-width: 27rem; padding-top: 14vh; }
+h1 { margin: 0 0 0.5rem; color: var(--plum); font-size: 2rem; line-height: 1.2; }
+h2 { margin: 2.5rem 0 0.25rem; font-size: 1.25rem; }
+h3 { margin: 0 0 0.25rem; font-size: 1em; }
+p { margin: 0 0 1rem; max-width: 70ch; }
+.lead { margin-bottom: 2rem; }
+.note { color: var(--muted); }
+.error { padding: 0.75rem 1rem; color: var(--red); background: #fbecee; }
+.empty { margin-top: 2rem; }
+
+label { font-weight: 700; }
+input { width: 100%; padding: 0.65rem 0.8rem; color: inherit; border: 1px solid #8d7f90; border-radius: 4px;
+        font: inherit; font-size: 1.1rem; }
+button { padding: 0.65rem 1.4rem; color: #fff; background: var(--plum); border: 1px solid var(--plum);
+         border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; }
+button.quiet { color: var(--plum); background: none; border-color: var(--line); font-weight: 400; }
+.bar button.quiet { color: #fff; }
+.stack { display: grid; gap: 0.4rem; }
+.stack input { margin-bottom: 0.8rem; }
+.ask { margin-top: 1.5rem; }
+.row { display: flex; gap: 0.75rem; margin-top: 0.4rem; }
+.examples { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin-top: 2rem; }
+.examples p { margin: 0; }
+.examples button { padding: 0.4rem 0.9rem; text-align: start; }
+
+.answer { margin-top: 2rem; padding: 1.25rem 1.5rem; background: var(--plum-soft); }
+.answer h2 { margin-top: 0; }
+.answer a { margin-inline-end: 1.25rem; }
+
+/* Each clause hangs from a saffron tab that names its page, like a marker in a paper file. */
+.clauses { margin: 1rem 0 0; padding: 0; list-style: none; }
+.clauses li { display: grid; grid-template-columns: 10rem 1fr; gap: 0 1.5rem; padding: 1.5rem 0;
+              border-top: 1px solid var(--line); }
+.tab { display: flex; flex-direction: column; align-self: start; padding: 0.6rem 0.9rem; color: var(--ink);
+       background: var(--saffron); font-size: 0.875rem; text-decoration: none; }
+.tab:hover .page { text-decoration: underline; }
+.tab .page { font-size: 1.25rem; font-weight: 700; }
+.text p { margin: 0; max-width: none; }
+.changed { grid-column: 2; margin: 0.75rem 0 0; color: var(--muted); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 1.5rem 0 1rem; }
+.filters a { padding: 0.25rem 0; text-decoration: none; border-bottom: 3px solid transparent; }
+.filters a[aria-current] { border-color: var(--saffron); font-weight: 700; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.6rem 0.9rem 0.6rem 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+th:last-child, td:last-child { padding-inline-end: 0; }
+thead th { color: var(--muted); font-weight: 400; }
+tfoot > tr > * { font-weight: 700; border-bottom: 0; }
+.number { text-align: end; }
+.nowrap { white-space: nowrap; }
+/* Red is only for things to act on. */
+.overdue, .wrong { color: var(--red); }
+.wrong { display: block; font-size: 0.85rem; }
+
+@media (max-width: 40rem) {
+  .clauses li { grid-template-columns: 1fr; gap: 0.9rem; }
+  .tab { flex-direction: row; align-items: baseline; gap: 0.9rem; justify-self: start; }
+  .changed { grid-column: 1; margin: 0; }
+  th, td { padding-inline-end: 1.25rem; }
+}

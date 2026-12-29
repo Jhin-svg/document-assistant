@@ -4,6 +4,11 @@ import json
 import urllib.error
 import urllib.request
 
+
+class OllamaError(SystemExit):
+    """Ends a Terminal command with a clear message. The web page catches it and shows it."""
+
+
 URL = "http://127.0.0.1:11434/api/embed"
 
 
@@ -17,6 +22,6 @@ def embed(texts):
         with urllib.request.urlopen(request, timeout=300) as response:
             return json.load(response)["embeddings"]
     except urllib.error.HTTPError as error:
-        raise SystemExit(f"Ollama refused: {error.read().decode()}")
+        raise OllamaError(f"Ollama refused: {error.read().decode()}")
     except urllib.error.URLError:
-        raise SystemExit("Ollama isn't running. Open the Ollama app and try again.")
+        raise OllamaError("Ollama isn't running. Open the Ollama app and try again.")
