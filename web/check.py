@@ -93,6 +93,7 @@ def check_pages():
         assert "/documents/contract-03.pdf#page=1" in page and "45 days" in page
         page = post(owner, "/", question="هل اتفاقية أودويسل حصرية؟").text
         assert "/documents/contract-02.pdf#page=2" in page and "changed by contract-05.pdf" in page
+        assert 'class="text" lang="ar" dir="rtl"' in page
         page = post(staff, "/", question="Can the glass supplier raise its prices?").text
         assert "contract-" not in page and "45 days" not in page
         assert "503.833" in staff.get("/invoices?show=overdue").text

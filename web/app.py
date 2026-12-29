@@ -67,6 +67,12 @@ def language(text):
     return "ar" if re.search(r"[\u0600-\u06ff]", text) else "en"
 
 
+@app.template_filter("direction")
+def direction(text):
+    """Set by us, because with dir="auto" a browser may leave Arabic on the left of the page."""
+    return "rtl" if language(text) == "ar" else "ltr"
+
+
 @app.template_filter("money")
 def money(amount):
     """1234.5 becomes 1,234.500. The amount is an exact decimal, so no fils are lost."""
