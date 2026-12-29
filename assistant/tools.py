@@ -1,7 +1,8 @@
 """The functions Claude may ask for. This list is all it can do.
 
 Claude never writes SQL. It names a function and fills in the arguments, and our
-code runs it as docs_reader, a user that can only read. Money is added up here
+code runs it as docs_reader, a user that can only read. The database leaves out what
+the person asking may not see, so Claude never receives it. Money is added up here
 by the database, because language models make mistakes in arithmetic.
 """
 
@@ -97,6 +98,8 @@ def search_contracts(connection, sources, question):
             row = connection.execute(CLOSEST_CLAUSE, [newer, str(embed([question])[0])]).fetchone()
             clauses.append(dict(zip(("page", "clause", "heading", "text"), row), file=newer))
 
+    if not clauses:
+        return {"clauses": [], "note": "This user may not see contracts. Tell them so."}
     results = []
     for clause in clauses:
         reference, party, start, amends, amended_by, amended_from = connection.execute(

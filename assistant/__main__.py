@@ -4,7 +4,7 @@ import sys
 
 import anthropic
 
-from database.connect import connect
+from accounts.sessions import connect_logged_in
 from search.find import find
 
 from .answer import NoAnswer, answer, make_client
@@ -19,10 +19,13 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit('Usage: python -m assistant "your question"')
     question, client = sys.argv[1], make_client()
-    with connect("docs_reader") as connection:
+    with connect_logged_in() as connection:
         if client is None:
             print("No ANTHROPIC_API_KEY in .env, so here are the closest contract clauses.")
-            for clause in find(connection, question):
+            clauses = find(connection, question)
+            if not clauses:
+                print("There are none that you may see.")
+            for clause in clauses:
                 print(f"\n{place(clause)}: {clause['heading']}\n   {clause['text']}")
             return
         try:

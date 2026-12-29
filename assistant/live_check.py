@@ -8,7 +8,8 @@ import json
 import re
 import sys
 
-from database.connect import ROOT, connect
+from accounts.testing import logged_in_as
+from database.connect import ROOT
 
 from .answer import NoAnswer, answer, make_client
 
@@ -33,7 +34,7 @@ def main():
         raise SystemExit("This check needs ANTHROPIC_API_KEY in .env")
     questions = json.loads((ROOT / "data" / "answer_key.json").read_text(encoding="utf-8"))["questions"]
     passed = 0
-    with connect("docs_reader") as connection:
+    with logged_in_as("owner") as connection:
         for question in questions:
             try:
                 reply = answer(client, connection, question["question"])

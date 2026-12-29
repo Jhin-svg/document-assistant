@@ -1,7 +1,8 @@
-"""Open a connection as one of the two database users.
+"""Open a connection as one of the three database users.
 
 docs_owner   creates the tables and loads the data. Only setup scripts use it.
-docs_reader  can only read. The assistant will use this one.
+docs_reader  can only read, and sees nothing until someone logs in. The assistant uses it.
+docs_login   checks passwords and starts logins. It can't read any document.
 """
 
 from pathlib import Path
@@ -22,7 +23,10 @@ def read_env():
 
 def connect(user):
     env = read_env()
-    password = {"docs_owner": "OWNER_PASSWORD", "docs_reader": "READER_PASSWORD"}[user]
+    password = {"docs_owner": "OWNER_PASSWORD", "docs_reader": "READER_PASSWORD",
+                "docs_login": "LOGIN_PASSWORD"}[user]
+    if password not in env:
+        raise SystemExit(f'.env has no {password}. Run "python -m database.make_env" to add it.')
     return psycopg.connect(
         host="127.0.0.1", port=env["DB_PORT"], dbname="document_assistant",
         user=user, password=env[password],

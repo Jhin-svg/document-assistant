@@ -25,12 +25,12 @@ def insert(cur, table, **values):
     return cur.execute(query, list(values.values())).fetchone()
 
 
-def create_reader(cur):
-    """Create the read-only user, or reset its password if it exists."""
-    exists = cur.execute("SELECT 1 FROM pg_roles WHERE rolname = 'docs_reader'").fetchone()
-    action = "ALTER" if exists else "CREATE"
-    cur.execute(sql.SQL(action + " ROLE docs_reader LOGIN PASSWORD {}").format(
-        sql.Literal(read_env()["READER_PASSWORD"])))
+def create_user(cur, user, password_name):
+    """Create a database user with few rights, or reset its password if it exists."""
+    exists = cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [user]).fetchone()
+    cur.execute(sql.SQL("{} ROLE {} LOGIN PASSWORD {}").format(
+        sql.SQL("ALTER" if exists else "CREATE"), sql.Identifier(user),
+        sql.Literal(read_env()[password_name])))
 
 
 def load_document(cur, item, kind):
@@ -74,10 +74,14 @@ def load(cur, facts):
 
 
 if __name__ == "__main__":
+    if "LOGIN_PASSWORD" not in read_env():
+        raise SystemExit('.env is incomplete. Run "python -m database.make_env" first.')
     facts = json.loads((DATA / "facts.json").read_text(encoding="utf-8"))
     # Leaving the "with" block commits; an error inside it undoes everything.
     with connect("docs_owner") as connection, connection.cursor() as cur:
-        create_reader(cur)
+        create_user(cur, "docs_reader", "READER_PASSWORD")
+        create_user(cur, "docs_login", "LOGIN_PASSWORD")
+        cur.execute((ROOT / "accounts" / "schema.sql").read_text(encoding="utf-8"))
         cur.execute((ROOT / "database" / "schema.sql").read_text(encoding="utf-8"))
         load(cur, facts)
     print("Loaded", len(facts["invoices"]), "invoices,", len(facts["payments"]),

@@ -51,7 +51,8 @@ docker compose down           # stop it (the data is kept)
 
 `database.load` also clears the search data, so run `search.index` after it.
 `database/schema.sql` explains each table. The assistant connects as
-`docs_reader`, which can read but never change anything.
+`docs_reader`, which can read but never change anything, and sees nothing until someone
+logs in (step 4). After an update, run `database.make_env` again: it adds what is missing.
 
 ## Step 3a: search the contracts
 
@@ -111,12 +112,43 @@ How it works:
   is what it can do: call three functions that only read. A fooled answer could still be
   wrong, or show documents the user may already see.
 
+## Step 4: login and roles
+
+```sh
+python -m accounts.add sara owner   # asks for a password, at least 12 characters
+python -m accounts.add omar staff
+python -m accounts.login            # works for 8 hours on this computer
+python -m search "Can the glass supplier raise its prices?"
+python -m accounts.logout
+python -m accounts.check            # test the login and the roles
+```
+
+| | Invoices and payments | Contracts and their clauses |
+|---|---|---|
+| Owner | yes | yes |
+| Staff | yes | no |
+| Not logged in | no | no |
+
+- **The database enforces the roles**, with row-level security (see the end of
+  `database/schema.sql`). A query that forgets to check the role still can't leak a
+  contract. Hidden clauses never reach the search results, so they never reach Claude.
+- **The role comes from the login.** A login gives a random token, and PostgreSQL looks up
+  the role from it. Our Python code can't simply claim to be the owner.
+- **Passwords are stored as Argon2id hashes**, and tokens as SHA-256 hashes.
+- **Guessing is slowed down.** After 5 wrong guesses a name has to wait 1 minute, then
+  longer, up to 15. The catch: someone who knows your name can make you wait too.
+
+Limits: whoever has the `.env` file has the database's own passwords, so they can read
+everything. The roles protect the assistant, not the computer it runs on. The data isn't
+encrypted by the app, so turn on FileVault on a Mac.
+
 ## Where things are
 
 - `fakedocs/` makes the documents; read `facts.py` first
 - `database/` tables, loader and tests; read `schema.sql` first
 - `search/` reads the PDFs and finds clauses; read `read_pdf.py`, then `find.py`
 - `assistant/` writes answers; read `tools.py`, then `answer.py`
+- `accounts/` users, login and sessions; read `schema.sql`, then `sessions.py`
 - `data/facts.json`, `data/answer_key.json`, `data/pdfs/`
 - `assets/fonts/` Amiri and Noto Sans, with their OFL licences
 - `real-data/` is git-ignored: never commit real business documents
