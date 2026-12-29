@@ -22,6 +22,9 @@ The harder questions were saved before the first run, and the search was not tun
 a small test on clean documents (78 clauses in 5 contracts), so expect lower numbers on real ones.
 [All results, including what failed](docs/results.md).
 
+**Written answers:** Claude Haiku 5.5 passed 17 of 18 questions in its first run.
+[Read all 18 answers](docs/live-answers.md), including the one that failed.
+
 ## What it does
 
 - **Searches by meaning in two languages.** An Arabic question can find an English clause.
@@ -29,8 +32,7 @@ a small test on clean documents (78 clauses in 5 contracts), so expect lower num
 - **Notices amendments.** A clause from a contract that was changed later says so.
 - **Tracks invoices.** The database works out totals, balances and what is overdue.
 - **Has two roles.** The owner sees everything. Staff see invoices but no contracts.
-- **Can write answers with Claude Haiku 5.5.** This is optional, needs an API key, and has not been
-  tested with the real model yet.
+- **Can write answers with Claude Haiku 5.5.** This is optional and needs an API key.
 
 ## How it works
 
@@ -59,7 +61,8 @@ Decisions that shaped it:
 
 ## Limits
 
-- Written answers are tested only with a scripted stand-in, not with the real model.
+- Written answers were tested with the real model on 18 questions, plus one that targets the
+  instruction hidden in a contract. It ignored that instruction, but one try is not proof.
 - The search always returns its closest clauses, even when none of them has the answer.
 - Anyone who has the `.env` file can read the whole database. The app doesn't encrypt the data or
   make backups, so turn on disk encryption (FileVault on a Mac).

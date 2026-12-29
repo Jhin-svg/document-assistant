@@ -43,7 +43,8 @@ def main():
             right = is_right(question, reply)
             passed += right
             print(f"\n{'PASS' if right else 'FAIL'}  {question['question']}\n"
-                  f"      expected: {question['expected_answer']}\n      answer:   {reply['text']}")
+                  f"      expected: {question['expected_answer']}\n      answer:   {reply['text']}\n"
+                  f"      sources:  {', '.join(s['file'] for s in reply['sources']) or 'none'}")
     print(f"\n{passed} of {len(questions)} passed")
     sys.exit(0 if passed == len(questions) else 1)
 

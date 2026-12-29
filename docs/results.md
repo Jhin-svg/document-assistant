@@ -41,6 +41,6 @@ We compared 64 questions that have an answer with 8 that don't.
 
 So the search uses no cut-off. Deciding that the answer isn't there needs something that reads the clauses.
 
-## Not tested yet
+## Written answers
 
-Written answers from the real Claude model (`assistant.live_check`, needs an API key).
+This command doesn't test the real Claude model, because that needs an API key and costs money. [Written answers from the real model](live-answers.md) has the last run.
