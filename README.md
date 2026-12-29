@@ -18,12 +18,12 @@ All 20 documents belong to an invented perfume shop. No company, person or numbe
 | Simple, Arabic | 20 | 100% | 100% |
 | Harder: typos, two words, Bahraini Arabic, mixed languages | 24 | 79% | 92% |
 
-**Written answers:** Claude Haiku 5.5 passed 17 of 18 questions in its first run.
-[Read all 18 answers](docs/live-answers.md), including the one that failed.
-
 The harder questions were saved before the first run, and the search was not tuned on them. This is
 a small test on clean documents (78 clauses in 5 contracts), so expect lower numbers on real ones.
 [All results, including what failed](docs/results.md).
+
+**Written answers:** Claude Haiku 5.5 passed 17 of 18 questions in its first run.
+[Read all 18 answers](docs/live-answers.md), including the one that failed.
 
 ## What it does
 
