@@ -61,8 +61,9 @@ def write_page(passed, quality):
         f"{limits['lost_if_every_fake_is_caught']} of the {real} real questions.", "",
         "So the search uses no cut-off. Deciding that the answer isn't there needs something "
         "that reads the clauses.", "",
-        "## Not tested yet", "",
-        "Written answers from the real Claude model (`assistant.live_check`, needs an API key).", ""]
+        "## Written answers", "",
+        "This command doesn't test the real Claude model, because that needs an API key and costs "
+        "money. [Written answers from the real model](live-answers.md) has the last run.", ""]
     page = ROOT / "docs" / "results.md"
     page.parent.mkdir(exist_ok=True)
     page.write_text("\n".join(lines), encoding="utf-8")

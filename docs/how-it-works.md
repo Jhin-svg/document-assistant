@@ -77,8 +77,9 @@ of codes such as SA-2026-5842, which meaning search can't find.
 
 ## Step 3b: written answers (optional)
 
-Claude Haiku 5.5 can turn the results into a written answer. **This part has not been
-tested with the real model yet.** Everything around it is tested with a scripted stand-in.
+Claude Haiku 5.5 can turn the results into a written answer. In its first run it
+passed 17 of 18 questions ([all the answers](live-answers.md)). The code around it is tested
+with a scripted stand-in, which is free.
 
 ```sh
 python -m assistant.check     # free, no API key: test our code with scripted replies
