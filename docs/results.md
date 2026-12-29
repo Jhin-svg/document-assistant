@@ -11,18 +11,19 @@ Written by `python -m evaluation`. Don't edit it by hand.
 | Reading the PDFs, and the 20 simple questions (`search.check`) | pass |
 | Answer step, with scripted replies (`assistant.check`) | pass |
 | Login and roles (`accounts.check`) | pass |
+| Web pages (`web.check`) | pass |
 
 ## Search on harder questions
 
-Written before seeing any result, and the search was not changed afterwards.
+Written before seeing any result, and the search was never tuned on them. The PDF reader had one later fix, for misplaced commas and split Arabic words. It moved one question from first place to a lower one.
 
 | Questions | Asked | Right clause first | In the top 3 |
 |---|---|---|---|
 | Typos | 6 | 67% | 83% |
 | Very short | 6 | 67% | 83% |
-| Bahraini Arabic | 6 | 100% | 100% |
+| Bahraini Arabic | 6 | 83% | 100% |
 | Mixed languages | 6 | 100% | 100% |
-| **All** | 24 | 83% | 92% |
+| **All** | 24 | 79% | 92% |
 
 Not found in the top 3:
 

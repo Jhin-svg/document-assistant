@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block main %}
+<h1>Invoices</h1>
+<p class="note">Balances on {{ today }}, in Bahraini dinars.</p>
+<nav class="filters" aria-label="Filter invoices">
+  {% for name, label in filters.items() %}
+  <a href="{{ url_for('invoices', show=name) }}" {% if name == show %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% if found.invoices %}
+<div class="scroll" tabindex="0" role="region" aria-label="Invoice table">
+<table>
+  <thead><tr><th>Invoice</th><th>Supplier</th><th>Due</th><th>Status</th>
+    <th class="number">Total</th><th class="number">Paid</th><th class="number">Balance</th></tr></thead>
+  <tbody>
+  {% for i in found.invoices %}
+  <tr>
+    <td class="nowrap"><a href="{{ url_for('document', file_name=i.file) }}">{{ i.invoice_number }}</a></td>
+    <td>{{ i.name_en }}</td>
+    <td class="nowrap">{{ i.due_date }}</td>
+    <td class="nowrap">{% if i.is_overdue %}<strong class="overdue">Overdue</strong>{% else %}{{ i.status|replace('_', ' ')|capitalize }}{% endif %}</td>
+    <td class="number">{{ i.correct_total|money }}
+      {% if i.printed_total != i.correct_total %}<span class="wrong">Paper says {{ i.printed_total|money }}</span>{% endif %}</td>
+    <td class="number">{{ i.paid|money }}</td>
+    <td class="number">{{ i.balance|money }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="4">{{ found.count }} invoice{{ '' if found.count == 1 else 's' }}</th>
+    <td class="number">{{ found.sum_of_correct_totals|money }}</td>
+    <td class="number">{{ (found.sum_of_correct_totals - found.sum_of_balances)|money }}</td>
+    <td class="number">{{ found.sum_of_balances|money }}</td></tr></tfoot>
+</table>
+</div>
+{% else %}<p class="empty">No invoices match this filter.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Document assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if role %}
+  <header class="bar">
+    <nav>
+      <a href="{{ url_for('ask') }}" {% if request.endpoint == 'ask' %}aria-current="page"{% endif %}>Ask</a>
+      <a href="{{ url_for('invoices') }}" {% if request.endpoint == 'invoices' %}aria-current="page"{% endif %}>Invoices</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+      <span>Logged in as {{ role }}</span>
+      <button class="quiet">Log out</button>
+    </form>
+  </header>
+  {% endif %}
+  <main class="{% block layout %}{% endblock %}">{% block main %}{% endblock %}</main>
+</body>
+</html>

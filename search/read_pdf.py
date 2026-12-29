@@ -4,7 +4,7 @@ A PDF stores where letters sit on the page, not words and sentences. pdftotext
 (from Poppler) puts them back in reading order. Two things still need fixing:
 
 - Some Arabic words come back in two pieces, because the font leaves a tiny gap
-  inside them. A real space is about twice as wide, so we can tell them apart.
+  inside them. A real space is wider, so we can tell them apart.
 - The bilingual lease has two columns. We read each half of the page by itself.
 """
 
@@ -13,14 +13,16 @@ import re
 import subprocess
 import unicodedata
 
-# Vowel marks, the stretching letter, and invisible direction marks. Readers write
+# Vowel marks and the stretching letter, then invisible direction marks. Readers write
 # Arabic without them, so removing them lets a question and a clause match.
-MARKS = re.compile("[\u064b-\u0652\u0640\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+MARKS = re.compile("[\u064b-\u0652\u0640\u200e\u200f]")
+DIRECTIONS = re.compile("[\u202a-\u202e\u2066-\u2069]")
 WORD = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>')
 
 # "Clause 6: Payment terms" or its Arabic form. The colon can land on either side
 # of the number, because Arabic runs right to left and numbers left to right.
 HEADING = re.compile(r"^:?\s*(?:Clause|المادة)\s*(?::\s*(\d+)|(\d+)\s*:)\s*(.+)$")
+JOIN = "\x00"  # never appears in a PDF's text
 FOOTER = re.compile(r"SAMPLE - FAKE|بيانات وهمية")
 
 
@@ -34,10 +36,12 @@ def pdftotext(path, page, half, *options):
 
 
 def clean(text):
-    # Inside right-to-left text, pdftotext wraps "6 " as <mark>" 6"<mark>: the space
-    # belongs after the number, so move it there before removing the marks.
-    text = re.sub("\u202a( +)([^\u202a-\u202e]*)\u202c", r"\2\1", text)
-    return re.sub(r"[ \t]+", " ", MARKS.sub("", unicodedata.normalize("NFKC", text)))
+    # Inside right-to-left text, pdftotext writes "51، " as <mark>" ،51"<mark>, in the order
+    # you see on the page. The space and comma belong after the number, so move them there.
+    text = MARKS.sub("", text)
+    text = re.sub("\u202a([ ،.(]+)([^\u202a-\u202e]*)\u202c",
+                  lambda match: match[2] + match[1][::-1], text)
+    return re.sub(r"[ \t]+", " ", DIRECTIONS.sub("", unicodedata.normalize("NFKC", text)))
 
 
 def split_words(path, page, half):
@@ -50,7 +54,9 @@ def split_words(path, page, half):
         for left, right in zip(words, words[1:]):
             gap = right[0] - left[2]
             height = right[3] - right[1]
-            if gap < 0.1 * height:
+            # Gaps inside a word measure up to 0.12 of the height, and real spaces 0.15. The mark
+            # in "جزءًا" only comes at the end of a word, so nothing is joined after it.
+            if gap < 0.135 * height and "\u064b" not in right[4]:
                 # This output lists letters from left to right, so Arabic is backwards.
                 pairs.add((clean(right[4][::-1]).strip(), clean(left[4][::-1]).strip()))
     # The letter ة only ever ends a word, so nothing can be joined after it.
@@ -61,8 +67,10 @@ def split_words(path, page, half):
 def read_page(path, page, half=None):
     text = clean(pdftotext(path, page, half))
     for first, second in split_words(path, page, half):
-        text = re.sub(rf"(?<!\S){re.escape(first)} {re.escape(second)}", first + second, text)
-    lines = [line.strip() for line in text.splitlines()]
+        # JOIN marks where a gap was closed, so a word in three pieces is joined twice.
+        text = re.sub(rf"(?<![^\s{JOIN}]){re.escape(first)} {re.escape(second)}",
+                      first + JOIN + second, text)
+    lines = [line.strip() for line in text.replace(JOIN, "").splitlines()]
     return [line for line in lines if line and not FOOTER.search(line)]
 
 

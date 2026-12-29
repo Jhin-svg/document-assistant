@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block main %}
+<h1>{{ title }}</h1>
+<p class="lead">{{ text }}</p>
+<p><a href="{{ url_for('ask') }}">Go to the start page</a></p>
+{% endblock %}

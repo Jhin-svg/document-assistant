@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block main %}
+<h1>Document assistant</h1>
+<p class="lead">Search the shop’s contracts and invoices, in Arabic or English.</p>
+<form method="post" class="stack">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label for="name">Name</label>
+  <input id="name" name="name" autocomplete="username" autocapitalize="none" required autofocus>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button>Log in</button>
+</form>
+{% endblock %}
