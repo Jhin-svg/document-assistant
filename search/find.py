@@ -6,7 +6,7 @@ because a code has no meaning. So clauses containing a code from the question
 come first.
 
 We also tried general keyword search, merged with the meaning search. On our
-test questions it made the results worse, so it isn't here (see README).
+test questions it made the results worse, so it isn't here (see docs/how-it-works.md).
 """
 
 import re
