@@ -1,5 +1,6 @@
 # Asks the real model the 18 questions on each pull request, and turns red if the answers got worse
-# than the baseline. One run costs 1 to 2 cents. The test itself is in the private repo eval-platform.
+# than the baseline. One run costs 1 to 2 cents. The test itself is in
+# https://github.com/Jhin-svg/eval-platform
 name: Quality
 on:
   pull_request:
@@ -20,12 +21,12 @@ jobs:
       ALLOW_WORSE: 0   # the limit: how many clearly worse questions are still accepted
     steps:
       # GitHub gives no secrets to pull requests from forks, so those stop here too.
-      - name: Check that both secrets are there
+      - name: Check that the API key is there
         env:
-          BOTH: ${{ secrets.ANTHROPIC_API_KEY != '' && secrets.EVAL_PLATFORM_KEY != '' }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
         run: |
-          if [ "$BOTH" != true ]; then
-            echo "::error title=Could not test::ANTHROPIC_API_KEY or EVAL_PLATFORM_KEY is missing. This says nothing about quality."
+          if [ "$HAS_KEY" != true ]; then
+            echo "::error title=Could not test::The secret ANTHROPIC_API_KEY is missing. This says nothing about quality."
             exit 1
           fi
 
@@ -35,7 +36,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Jhin-svg/eval-platform
-          ssh-key: ${{ secrets.EVAL_PLATFORM_KEY }}
           path: eval-platform
           persist-credentials: false
       # The platform looks for the app in the folder next to it.
