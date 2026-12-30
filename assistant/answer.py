@@ -33,7 +33,13 @@ list the source ids, such as S1, that support your answer.
 
 Always reply in the language of the question, even when the results are in another language. An
 English question gets an English answer, and an Arabic question gets an Arabic one. Only names and
-references keep their own spelling."""
+references keep their own spelling.
+
+When the answer is not in the documents, reply with one short sentence that says only that, such as
+"The documents I searched don't give the shop's opening hours." or "لا تذكر المستندات التي بحثت فيها
+ساعات عمل المحل." Stop there. Don't say what the documents do cover: a search returns only a few
+parts of them, so you can't know. If a function says that the user may not see something, say that
+instead."""
 
 ANSWER_FORMAT = {"type": "json_schema", "schema": {
     "type": "object",
