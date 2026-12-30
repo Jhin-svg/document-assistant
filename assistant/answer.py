@@ -3,9 +3,11 @@
 1. Send Claude the question and the list of functions.
 2. It asks for a function. We run it and send back the result. Repeat.
 3. It answers, naming the sources it used. We check them before showing anything.
+4. If the answer is in the wrong language, we ask once more.
 """
 
 import json
+import unicodedata
 
 import anthropic
 
@@ -90,15 +92,55 @@ def check(content, sources):
             "sources": [sources.places[source_id] for source_id in dict.fromkeys(cited)]}
 
 
+def alphabet(text):
+    """"Arabic" or "English" if two thirds of the letters are, or None if it's a mix.
+
+    Names keep their own spelling, so an answer may contain some letters of the other alphabet.
+    """
+    letters = [c for c in text if c.isalpha()]
+    arabic = sum(unicodedata.name(c, "").startswith("ARABIC") for c in letters)
+    if letters and arabic * 3 >= len(letters) * 2:
+        return "Arabic"
+    if letters and arabic * 3 <= len(letters):
+        return "English"
+    return None
+
+
+def ask(client, messages):
+    return client.messages.create(
+        model=MODEL, max_tokens=16000, system=INSTRUCTIONS, tools=DESCRIPTIONS,
+        output_config={"effort": "medium", "format": ANSWER_FORMAT}, messages=messages)
+
+
+def in_language_of(question, reply, client, messages, sources):
+    """The prompt asks for the right language, but Claude sometimes forgets. Then ask once more.
+
+    Only the text may change. If the second try is no better, the first is shown: a right
+    answer in the wrong language is more useful than none.
+    """
+    wanted, got = alphabet(question), alphabet(reply["text"])
+    if wanted is None or got is None or wanted == got:
+        return reply
+    try:
+        response = ask(client, messages + [{"role": "user", "content":
+                       f"Give the same answer again, in {wanted}. Change nothing else."}])
+        second = check(response.content, sources)
+    except (NoAnswer, anthropic.APIError):
+        return reply
+    if response.stop_reason != "end_turn" or alphabet(second["text"]) != wanted:
+        return reply
+    return {**reply, "text": second["text"]}
+
+
 def answer(client, connection, question):
     sources = Sources()
     messages = [{"role": "user", "content": question}]
     for _ in range(MAX_ROUNDS):
-        response = client.messages.create(
-            model=MODEL, max_tokens=16000, system=INSTRUCTIONS, tools=DESCRIPTIONS,
-            output_config={"effort": "medium", "format": ANSWER_FORMAT}, messages=messages)
+        response = ask(client, messages)
         if response.stop_reason == "end_turn":
-            return check(response.content, sources)
+            reply = check(response.content, sources)
+            messages.append({"role": "assistant", "content": response.content})
+            return in_language_of(question, reply, client, messages, sources)
         if response.stop_reason != "tool_use":  # cut off, or declined
             raise NoAnswer(f"The model stopped early: {response.stop_reason}")
         messages.append({"role": "assistant", "content": response.content})

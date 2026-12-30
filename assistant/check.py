@@ -111,6 +111,27 @@ def check_bad_answers_refused(reader):
     assert str(MAX_ROUNDS) in refused(reader, call("list_suppliers"))
 
 
+def check_language(reader):
+    """An answer in the wrong language is asked for once more, and only its text can change."""
+    question, right = "كم عدد الموظفين في المحل؟", "لا تذكر المستندات عدد الموظفين."
+    wrong = "The documents don't give the number of employees at متجر العطور."
+
+    def ask(question, *replies):
+        claude = StandIn(*replies)
+        return answer(claude.client, reader, question), len(claude.requests)
+
+    not_found = {"found": False, "sources": []}
+    assert ask(question, final(right, False)) == ({"text": right, **not_found}, 1)
+    assert ask(question, final(wrong, False), final(right, False)) == ({"text": right, **not_found}, 2)
+    assert ask("How many employees?", final(right, False), final("Not given.", False))[0]["text"] == "Not given."
+    # The second try is wrong again, broken, or claims a source: the first answer stays as it was.
+    assert ask(question, final(wrong, False), final(wrong, False)) == ({"text": wrong, **not_found}, 2)
+    assert ask(question, final(wrong, False), {"type": "text", "text": "?"}) == ({"text": wrong, **not_found}, 2)
+    assert ask(question, final(wrong, False), final(right, sources=["S9"])) == ({"text": wrong, **not_found}, 2)
+    # An Arabic answer with a long English name is a mix, and that is fine.
+    assert ask(question, final("اسم المورد في العقد هو Glimmerquill Glass", False))[1] == 1
+
+
 def check_amendment(reader):
     """A clause of an amended contract always arrives together with the amendment."""
     # Search alone finds the amendment for the first question, but not for the second.
@@ -153,7 +174,8 @@ if __name__ == "__main__":
     failed = 0
     with logged_in_as("owner") as reader:
         for check in (check_invoice_function, check_good_answer, check_not_found,
-                      check_bad_answers_refused, check_amendment, check_hidden_instruction):
+                      check_bad_answers_refused, check_language, check_amendment,
+                      check_hidden_instruction):
             try:
                 check(reader)
                 print("PASS ", check.__doc__)

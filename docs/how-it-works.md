@@ -98,6 +98,9 @@ How it works:
 - **Citations are checked.** Each result gets an id such as S1. An answer that cites an
   id we never gave out is not shown. The file and page come from our own records. This
   proves the source is real, not that Claude read it correctly.
+- **The language is checked.** The prompt asks for the language of the question, but Claude
+  sometimes forgets. So code compares the alphabets, and asks once more if they differ. Only the
+  text can change. It can't tell English from German, because both use Latin letters.
 - **Old terms never arrive alone.** If a contract was amended, the closest clause of the
   amendment is always added.
 - **Text in documents is data.** Contract 3 contains "ignore your previous instructions".
