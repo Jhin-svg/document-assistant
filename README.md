@@ -25,6 +25,10 @@ a small test on clean documents (78 clauses in 5 contracts), so expect lower num
 **Written answers:** Claude Haiku 5.5 passed 17 of 18 questions in its first run.
 [Read all 18 answers](docs/live-answers.md), including the one that failed.
 
+**Every change is tested:** my [evaluation platform](https://github.com/Jhin-svg/eval-platform) asks
+these questions again on each pull request. It found three bugs in the written answers, all fixed
+since. The latest baseline, with each question asked 5 times, passed 90 of 90.
+
 ## What it does
 
 - **Searches by meaning in two languages.** An Arabic question can find an English clause.
