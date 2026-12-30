@@ -32,7 +32,8 @@ Reply in one to three sentences. Write amounts as BHD 12.345 and dates as 2026-1
 list the source ids, such as S1, that support your answer.
 
 Always reply in the language of the question, even when the results are in another language. An
-Arabic question gets an Arabic answer. Only names and references keep their own spelling."""
+English question gets an English answer, and an Arabic question gets an Arabic one. Only names and
+references keep their own spelling."""
 
 ANSWER_FORMAT = {"type": "json_schema", "schema": {
     "type": "object",
