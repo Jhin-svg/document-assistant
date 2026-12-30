@@ -9,35 +9,9 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      OLLAMA_VERSION: 0.40.26
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-
-      # The 1.2 GB model is kept between runs, so only the first one downloads it.
-      - uses: actions/cache@v6
-        with:
-          path: ~/models
-          key: bge-m3
-      - name: Start Ollama with BGE-M3
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          sudo systemctl stop ollama || true
-          OLLAMA_MODELS=$HOME/models nohup ollama serve > /tmp/ollama.log 2>&1 &
-          timeout 60 sh -c 'until curl -fs http://127.0.0.1:11434 > /dev/null; do sleep 1; done'
-          ollama pull bge-m3
-
-      # The passwords are random and disappear with this machine.
-      - run: python -m database.make_env
-      - run: docker compose up -d --wait
-      - run: python -m database.load
-      - run: python -m search.index
+      - uses: ./.github/actions/start-app
       - run: python -m evaluation
       - run: cat docs/results.md >> "$GITHUB_STEP_SUMMARY"
         if: always()

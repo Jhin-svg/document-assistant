@@ -1,0 +1,43 @@
+# Gets the app ready on a fresh GitHub machine. Both workflows use it.
+name: Start the app
+description: Python, Ollama with BGE-M3, the database and the search index
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        cache: pip
+    # From here on, "python" is the one in .venv, as on your own computer.
+    - shell: bash
+      run: |
+        python -m venv .venv
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+        .venv/bin/pip install -r requirements.txt
+    - shell: bash
+      run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+    # The 1.2 GB model is kept between runs, so only the first one downloads it.
+    - uses: actions/cache@v6
+      with:
+        path: ~/models
+        key: bge-m3
+    - name: Start Ollama with BGE-M3
+      shell: bash
+      env:
+        OLLAMA_VERSION: 0.40.26
+      run: |
+        curl -fsSL https://ollama.com/install.sh | sh
+        sudo systemctl stop ollama || true
+        OLLAMA_MODELS=$HOME/models nohup ollama serve > /tmp/ollama.log 2>&1 &
+        timeout 60 sh -c 'until curl -fs http://127.0.0.1:11434 > /dev/null; do sleep 1; done'
+        ollama pull bge-m3
+
+    # The passwords are random and disappear with this machine.
+    - shell: bash
+      run: |
+        python -m database.make_env
+        docker compose up -d --wait
+        python -m database.load
+        python -m search.index

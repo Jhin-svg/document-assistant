@@ -143,6 +143,11 @@ python -m evaluation    # run every free check and write docs/results.md
 
 The same command runs on GitHub for every push (`.github/workflows/checks.yml`).
 
+These checks are free, so they can't see if the real model's answers got worse. A second workflow does
+that on every pull request (`.github/workflows/quality.yml`). It asks Claude the 18 questions, compares
+the answers with a saved baseline, and turns red after a real drop. It costs 1 to 2 cents per run. The
+test itself is a separate project that is still private.
+
 The 20 questions in step 3a are clean, so 100% says little. We wrote 24 harder ones, with
 typos, two-word questions, Bahraini Arabic and mixed languages, and saved them before
 running any. The right clause is in the top 3 for **92%** and first for **79%**.

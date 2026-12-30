@@ -1,0 +1,69 @@
+# Asks the real model the 18 questions on each pull request, and turns red if the answers got worse
+# than the baseline. One run costs 1 to 2 cents. The test itself is in the private repo eval-platform.
+name: Quality
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push stops the test of the older one, so we don't pay for both.
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ALLOW_WORSE: 0   # the limit: how many clearly worse questions are still accepted
+    steps:
+      # GitHub gives no secrets to pull requests from forks, so those stop here too.
+      - name: Check that both secrets are there
+        env:
+          BOTH: ${{ secrets.ANTHROPIC_API_KEY != '' && secrets.EVAL_PLATFORM_KEY != '' }}
+        run: |
+          if [ "$BOTH" != true ]; then
+            echo "::error title=Could not test::ANTHROPIC_API_KEY or EVAL_PLATFORM_KEY is missing. This says nothing about quality."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Jhin-svg/eval-platform
+          ssh-key: ${{ secrets.EVAL_PLATFORM_KEY }}
+          path: eval-platform
+          persist-credentials: false
+      # The platform looks for the app in the folder next to it.
+      - run: mv eval-platform ../eval-platform
+      - uses: ./.github/actions/start-app
+
+      # Only this step is given the API key.
+      - name: Ask the questions and compare with the baseline
+        env:
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "ANTHROPIC_API_KEY=$API_KEY" >> .env
+          unset API_KEY
+          cd ../eval-platform
+          code=0
+          python -m evalplatform run document-assistant \
+            --allow-worse "$ALLOW_WORSE" --report "$GITHUB_STEP_SUMMARY" || code=$?
+          case $code in
+            0) ;;
+            1) echo "::error title=Quality dropped::The answers are worse than the baseline. The summary of this run lists the questions." ;;
+            *) echo "::error title=Could not test::The test did not finish. This says nothing about quality." ;;
+          esac
+          exit $code
+
+      # Keep the answers. They are paid for, and can be scored again for free.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: answers
+          path: ${{ runner.workspace }}/eval-platform/runs/
+          if-no-files-found: ignore

@@ -94,7 +94,8 @@ python -m web                        # then open http://127.0.0.1:8000
 Stop it with Control-C and `docker compose down`. The data is kept.
 
 `python -m evaluation` runs every check and rewrites the results page. The same command runs on
-GitHub after every push.
+GitHub after every push. Each pull request is also tested with the real model, and turns red if the
+answers got worse.
 
 ## Where things are
 
